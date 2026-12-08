@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estúdio de Reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Anton&family=Archivo+Black&family=Montserrat:wght@700;800&family=Poppins:wght@600;700&family=DM+Serif+Display&display=swap">
+<style>
+:root{
+  --bg:#F6F5F3; --panel:#FFFFFF; --line:#E4E1DC; --fg:#1B1916; --muted:#6E6A63;
+  --accent:#FF5A1F; --accent-ink:#FFFFFF; --accent-soft:#FFE8DE;
+  --ok:#1F8A4C; --ok-soft:#E1F3E8; --warn:#B26A00; --warn-soft:#FCEFD9; --err:#C0352B; --err-soft:#FBE3E0;
+  --side:#1B1916; --side-fg:#F3F1ED; --side-muted:#9C968C;
+  --f-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141210; --panel:#1E1B18; --line:#332E29; --fg:#F1EEE9; --muted:#A39D93;
+  --accent:#FF6A33; --accent-ink:#1A0A03; --accent-soft:#3A2015;
+  --ok:#4CC27E; --ok-soft:#163223; --warn:#E8A23A; --warn-soft:#3A2A12; --err:#FF7A6E; --err-soft:#3A1916;
+  --side:#0D0C0B; --side-fg:#F1EEE9; --side-muted:#8A847B; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.6rem,3vw,2.1rem)} h2{font-size:1.25rem} h3{font-size:1rem;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.85em}
+.muted{color:var(--muted)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.side{background:var(--side);color:var(--side-fg);display:flex;flex-direction:column;gap:28px;padding:24px 20px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-style:normal;color:#fff;font-size:.8rem}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{color:var(--side-fg);text-decoration:none;padding:9px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a[aria-current="page"]{background:var(--accent);color:#fff}
+.nav .n{font-size:.75rem;opacity:.85}
+.side .who{margin-top:auto;font-size:.85rem;color:var(--side-muted);display:flex;flex-direction:column;gap:6px}
+.side .who b{color:var(--side-fg);font-weight:600}
+.side .who button{background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+.main{min-width:0;padding:28px max(16px,2.5vw) 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head .lede{color:var(--muted);max-width:62ch;margin-top:6px}
+.banner{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:.88rem;display:flex;gap:10px;align-items:flex-start}
+.banner b{color:var(--accent)}
+.banner.err{background:var(--err-soft)} .banner.err b{color:var(--err)}
+.banner.warn{background:var(--warn-soft)} .banner.warn b{color:var(--warn)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:10px 16px;border-radius:9px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-rev{background:var(--accent-soft);color:var(--accent)} .c-ok{background:var(--ok-soft);color:var(--ok)}
+.c-run{background:var(--warn-soft);color:var(--warn)} .c-new{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.c-err{background:var(--err-soft);color:var(--err)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--bg)}
+td .t{font-weight:600} td .s{color:var(--muted);font-size:.85rem}
+.empty{text-align:center;padding:40px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.form{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;min-height:220px;cursor:pointer;background:var(--bg)}
+.drop:hover,.drop.on{border-color:var(--accent)}
+.drop .big{font-family:var(--f-display);font-size:1.2rem;font-weight:800}
+.file{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;width:100%;text-align:left}
+.file .ico{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:.7rem;flex:none}
+.fields{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.88rem}
+label small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.range{display:flex;gap:10px;align-items:center}
+.range input{flex:1;accent-color:var(--accent)}
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.now .dot{border-color:var(--accent);color:var(--accent);animation:pulse 1.2s infinite}
+.step.bad .dot{border-color:var(--err);color:var(--err)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--accent-soft)}}
+.step .d{color:var(--muted);font-size:.88rem}
+.step .r{font-size:.85rem;color:var(--muted);text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .5s}
+.log{font-family:var(--f-mono);font-size:.78rem;background:var(--bg);border-radius:8px;padding:12px;max-height:240px;overflow:auto;color:var(--muted);white-space:pre-wrap;margin:0}
+details summary{cursor:pointer;font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.frame{display:flex;flex-direction:column;gap:6px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.frame .img{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--line)}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame[aria-pressed="true"] .img{border-color:var(--accent)}
+.frame .tag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.7rem;padding:2px 7px;border-radius:5px}
+.frame .flag{position:absolute;right:6px;top:6px;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:5px}
+.frame .cap{font-size:.82rem;font-weight:600}
+.frame .cap span{color:var(--muted);font-weight:400}
+.aside{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+.aside .big{aspect-ratio:9/16;max-height:340px;border-radius:10px;overflow:hidden;align-self:center}
+.aside .big img{height:100%;width:auto;display:block}
+.notes{display:flex;flex-direction:column;gap:8px}
+.note{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.85rem;display:flex;justify-content:space-between;gap:8px}
+.note.done{opacity:.6}
+.note button{background:none;border:0;color:var(--muted);cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.check{display:flex;flex-direction:column}
+.ci{display:grid;grid-template-columns:24px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.ci:last-child{border-bottom:0}
+.ci .m{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:800;background:var(--line);color:var(--muted)}
+.ci.ok .m{background:var(--ok);color:#fff} .ci.bad .m{background:var(--err);color:#fff}
+.ci.man .m{background:var(--warn-soft);color:var(--warn)}
+.ci .v{color:var(--muted);font-size:.85rem}
+.done-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.phone{aspect-ratio:9/16;max-width:100%;border-radius:18px;overflow:hidden;border:6px solid var(--side);background:#000}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kv div{background:var(--bg);border-radius:8px;padding:10px 12px}
+.kv b{display:block;font-variant-numeric:tabular-nums}
+.kv span{font-size:.8rem;color:var(--muted)}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.gl{display:grid;grid-template-columns:1fr 24px 1fr 32px;gap:8px;align-items:center}
+.gl .x{background:none;border:0;cursor:pointer;color:var(--muted);font-size:1.1rem}
+.kits{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.kitbtn{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 14px;cursor:pointer;text-align:left;min-width:0}
+.kitbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.kitbtn i{width:22px;height:22px;border-radius:6px;flex:none}
+.kitbtn b{display:block;font-size:.92rem}.kitbtn small{color:var(--muted);font-size:.78rem}
+.kitbtn.add{border-style:dashed;color:var(--muted);font-weight:600}
+.newkit{display:grid;grid-template-columns:1.2fr 1fr 1fr auto auto;gap:10px;align-items:end}
+.mock{aspect-ratio:9/16;max-width:200px;width:100%;border-radius:12px;background:linear-gradient(160deg,#3b3630,#141210);overflow:hidden;align-self:center;display:flex;flex-direction:column;justify-content:space-between;padding:18px 12px}
+.mock .tt{color:#fff;font-size:1.35rem;line-height:1;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mock .et{align-self:flex-start;font-size:.6rem;font-weight:700;color:#fff;padding:3px 7px;border-radius:4px}
+.mock .lg{color:#fff;font-size:1.1rem;text-align:center;-webkit-text-stroke:.5px #000;text-shadow:0 2px 4px #000}
+.idrow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px;cursor:pointer}
+.rl{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.rl:last-child{border-bottom:0}
+.confirm{background:var(--warn-soft);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.login{min-height:100%;display:grid;place-items:center;padding:40px 16px}
+.login .card{width:min(400px,100%);display:flex;flex-direction:column;gap:18px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:.9rem;font-weight:500;z-index:20;max-width:420px}
+.copy{display:flex;gap:8px;align-items:center}
+.copy input{font-family:var(--f-mono);font-size:.8rem}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px}
+  .nav{flex-direction:row;overflow-x:auto;width:100%;gap:4px}
+  .nav a{white-space:nowrap}.nav .n{display:none}
+  .side .who{display:none}
+  .split,.done-grid,.form,.kit,.idrow{grid-template-columns:1fr}
+  .newkit{grid-template-columns:1fr 1fr}
+  .aside{position:static}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .done-grid .phone{max-width:260px}
+}
+@media (max-width:480px){.row2,.kv{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form class="card panel" id="f-login">
+    <div class="brand"><i>R</i>Estúdio de Reels</div>
+    <div><h1>Entrar</h1><p class="muted">Acesso só para a equipe.</p></div>
+    <label>E-mail<input type="email" id="l-mail" autocomplete="username" required></label>
+    <label>Senha<input type="password" id="l-pass" autocomplete="current-password" required></label>
+    <p id="l-erro" class="muted" style="color:var(--err)" hidden></p>
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><i>R</i>Estúdio de Reels</div>
+    <nav class="nav" aria-label="Seções">
+      <a href="#trabalhos" data-r="trabalhos">Trabalhos <span class="n" id="n-rev"></span></a>
+      <a href="#novo" data-r="novo">Novo vídeo</a>
+      <a href="#kits" data-r="kits">Kits de estilo</a>
+    </nav>
+    <div class="who"><span>Conectado como <b id="who"></b></span><button type="button" id="sair">Sair</button></div>
+  </aside>
+  <main class="main"><div class="wrap" id="view"></div></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FONTES_PADRAO = ["Bricolage Grotesque","Anton","Archivo Black","Montserrat","Poppins","DM Serif Display","Inter"];
+const ST = {
+  enviando:["Enviando","c-new"], fila:["Na fila","c-new"], preparando:["Processando","c-run"],
+  planejando:["Escrevendo o plano","c-run"], aguardando_plano:["Aguardando plano","c-rev"], ajuste:["Na fila (ajustes)","c-new"],
+  gerar_storyboard:["Na fila","c-new"], storyboard:["Gerando storyboard","c-run"], revisao:["Aguardando revisão","c-rev"],
+  aprovado:["Na fila do render","c-new"], renderizando:["Renderizando","c-run"], pronto:["Pronto","c-ok"], erro:["Erro","c-err"]};
+const ETAPAS = [["Envio","Bruto recebido pelo servidor"],["Transcrição e cortes","Whisper com o tempo de cada palavra + glossário; remove as pausas"],
+  ["Plano de edição","A IA escreve o plano a partir do texto e do kit de estilo"],["Storyboard","Um quadro por elemento, para revisar"],
+  ["Revisão","A equipe aprova ou pede ajustes"],["Render","Vídeo + áudio + checklist automático"],["Pronto","Reel para postar"]];
+const IDX = {enviando:0,fila:1,preparando:1,planejando:2,ajuste:2,aguardando_plano:2,gerar_storyboard:3,storyboard:3,revisao:4,aprovado:5,renderizando:5,pronto:6};
+const RODANDO = ["preparando","planejando","storyboard","renderizando"];
+
+let S = {eu:null, opcoes:null, kits:[], trabalhos:[], det:null, sel:null, kitSel:null, novoKit:false, apagar:false, envio:null, offset:0};
+let poll = null, tick = null, salvarKit = null;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+const banner = (txt, tipo="", rot="Atenção") => `<div class="banner ${tipo}"><b>${rot}</b><span>${txt}</span></div>`;
+const tempo = s => s==null?"—":`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,"0")}`;
+const quando = ts => { if(!ts) return "—"; const d=new Date(ts*1000), h=new Date();
+  const hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===h.toDateString()) return "hoje, "+hm;
+  const o=new Date(h); o.setDate(h.getDate()-1); if(d.toDateString()===o.toDateString()) return "ontem, "+hm;
+  return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+", "+hm };
+const dur = s => s==null?"—":`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
+
+async function api(url, opts={}){
+  const o = {credentials:"same-origin", ...opts};
+  if(o.json!==undefined){ o.method=o.method||"POST"; o.headers={"Content-Type":"application/json"}; o.body=JSON.stringify(o.json); delete o.json; }
+  let r;
+  try{ r = await fetch(url, o); }
+  catch(e){ throw new Error("Não consegui falar com o servidor. Confira se a janela do servidor está aberta (só uma) e tente de novo."); }
+  if(r.status===401 && !url.endsWith("/entrar")){ S.eu=null; location.hash="entrar"; throw new Error("Faça login"); }
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.erro || `Erro ${r.status}`);
+  return d;
+}
+
+/* ---------------- Trabalhos ---------------- */
+function V_trabalhos(){
+  const ts = S.trabalhos, c = st => ts.filter(t=>st.includes(t.status)).length;
+  const semana = Date.now()/1000 - 7*86400;
+  if(!ts.length) return `<div class="head"><div><h1>Trabalhos</h1><p class="lede">Todos os reels da equipe, do envio do bruto até o vídeo pronto.</p></div></div>
+    <div class="panel empty"><h2>Nenhum vídeo ainda</h2><p class="muted">Envie o primeiro bruto para começar.</p><a class="btn primary" href="#novo">+ Novo vídeo</a></div>`;
+  return `<div class="head"><div><h1>Trabalhos</h1><p class="lede">Todos os reels da equipe, do envio do bruto até o vídeo pronto.</p></div>
+  <a class="btn primary" href="#novo">+ Novo vídeo</a></div>
+  <div class="stats">
+    <div class="stat"><b>${c(["revisao","aguardando_plano"])}</b><span>esperando a equipe</span></div>
+    <div class="stat"><b>${c(RODANDO)}</b><span>processando agora</span></div>
+    <div class="stat"><b>${c(["fila","ajuste","gerar_storyboard","aprovado"])}</b><span>na fila</span></div>
+    <div class="stat"><b>${ts.filter(t=>t.status==="pronto"&&t.pronto_em>semana).length}</b><span>prontos esta semana</span></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Vídeo</th><th>Situação</th><th>Duração (bruto → final)</th><th>Enviado por</th><th>Atualizado</th></tr></thead>
+    <tbody>${ts.map(t=>`<tr data-id="${t.id}" tabindex="0">
+      <td><div class="t">${esc(t.titulo)}</div><div class="s">${esc([t.cliente,t.episodio,"kit "+t.kit_nome,t.partes>1?t.partes+" vídeos":""].filter(Boolean).join(" · "))}</div></td>
+      <td><span class="chip ${ST[t.status]?.[1]||"c-new"}">${ST[t.status]?.[0]||t.status}</span></td>
+      <td class="mono">${dur(t.dur_bruto)} → ${t.status==="pronto"||t.dur_final?dur(t.dur_final):"—"}</td><td>${esc(t.enviado_por)}</td><td class="muted">${quando(t.atualizado)}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+}
+function B_trabalhos(){
+  $$("tbody tr").forEach(r=>{ r.onclick=()=>location.hash="t/"+r.dataset.id; r.onkeydown=e=>{if(e.key==="Enter")location.hash="t/"+r.dataset.id}; });
+}
+
+/* ---------------- Novo vídeo ---------------- */
+function V_novo(){
+  const o = S.opcoes||{referencias:[],clientes:[]}, ks = S.kits;
+  if(S.envio) return `<div class="head"><div><h1>Enviando ${S.envio.total>1?"os vídeos":"o vídeo"}</h1><p class="lede">Não feche esta página até o envio terminar. Depois disso o processamento continua no servidor.</p></div></div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:12px"><h3>${esc(S.envio.nome)}</h3><span class="mono muted" id="up-txt">0%</span></div>
+    <div class="bar"><i id="up-bar"></i></div><p class="muted" style="font-size:.85rem" id="up-parte"></p>
+    <button class="btn" type="button" id="up-cancel" style="align-self:flex-start">Cancelar envio</button></div>`;
+  const kitPadrao = (ks.find(k=>k.status==="ok")||ks[0]||{}).id;
+  return `<div class="head"><div><h1>Novo vídeo</h1><p class="lede">Envie o bruto e preencha o básico. O sistema transcreve, corta as pausas e propõe o plano de edição seguindo o kit de estilo.</p></div></div>
+  <form class="form" id="f-novo">
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <h2>1. Vídeo bruto</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Escolher vídeos">
+        <span class="big">Arraste os vídeos aqui</span><span class="muted">ou clique para escolher · MP4 ou MOV, vertical · um ou vários</span>
+        <input type="file" id="arq" accept="video/mp4,video/quicktime,.mov,.mp4,.m4v" multiple hidden>
+      </div>
+      <div id="fileinfo" style="display:flex;flex-direction:column;gap:8px"></div>
+      <label>B-roll (opcional) <small>Vídeo de apoio para as telas divididas (pasta Referências do servidor)</small>
+        <select id="broll"><option value="">Nenhum</option>${o.referencias.map(r=>`<option>${esc(r)}</option>`).join("")}</select></label>
+      <label id="lb-trechos" hidden>Trechos utilizáveis do b-roll <small>Em segundos do arquivo de b-roll, ex.: “10–25 e 40–60, sem texto na tela”</small>
+        <input type="text" id="trechos"></label>
+    </div>
+    <div class="panel fields">
+      <h2>2. Informações</h2>
+      <label>Título <small>Nome do trabalho na lista</small><input type="text" id="titulo" required maxlength="80"></label>
+      <div class="row2">
+        <label>Cliente<input type="text" id="cli" list="lista-cli" autocomplete="off"><datalist id="lista-cli">${o.clientes.map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label>
+        <label>Episódio<input type="text" id="ep" placeholder="EP. 04" maxlength="20"></label>
+      </div>
+      <label>Kit de estilo <small>Escolhido pelo cliente; dá para trocar</small>
+        <select id="kitv">${ks.map(x=>`<option value="${x.id}"${x.id===kitPadrao?" selected":""}>${esc(x.nome)}${x.status==="ok"?"":" (rascunho)"}</option>`).join("")}</select></label>
+      <div class="kitbtn" id="kit-res" style="cursor:default"></div>
+      <label>Tema da etiqueta <small>Aparece 2 s no início: “EP. 04 · TEMA”</small><input type="text" id="tema" maxlength="40"></label>
+      <label>Palavra do CTA <small>“Comente PALAVRA”</small><input type="text" id="cta" maxlength="30"></label>
+      <label>Pausa máxima mantida
+        <div class="range"><input type="range" id="pausa" min="0.10" max="0.40" step="0.05" value="0.15"><span class="mono" id="pausa-v">0,15 s</span></div></label>
+      <label>Observações para a edição <small>A IA lê isto ao montar o plano: nomes com a grafia certa, o que destacar…</small>
+        <textarea id="obs"></textarea></label>
+      ${o.tem_api?"":banner("O servidor está sem a chave da API do Claude. Depois da transcrição, o plano de edição é escrito pelo Claude Code ou colado na tela do trabalho.","warn","Sem API")}
+      <button class="btn primary" type="submit" id="enviar">Enviar e processar</button>
+    </div>
+  </form>`;
+}
+function B_novo(){
+  if(S.envio){ $("#up-cancel").onclick=()=>{S.envio.cancelado=true; S.envio.xhr&&S.envio.xhr.abort()}; return; }
+  const d=$("#drop"), a=$("#arq"); let arquivos=[];
+  const ordem = new Intl.Collator("pt-BR",{numeric:true});
+  const lista=()=>{
+    const tot=arquivos.reduce((s,f)=>s+f.size,0);
+    $("#fileinfo").innerHTML = !arquivos.length ? "" :
+      (arquivos.length>1?`<p class="muted" style="font-size:.85rem">${arquivos.length} vídeos · ${(tot/1e6).toFixed(0)} MB · o sistema junta na ordem abaixo antes de editar</p>`:"") +
+      arquivos.map((f,i)=>`<div class="file"><span class="ico">${arquivos.length>1?i+1:esc((f.name.split(".").pop()||"").toUpperCase())}</span>
+        <div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere">${esc(f.name)}</b><div class="muted" style="font-size:.8rem">${(f.size/1e6).toFixed(0)} MB</div></div>
+        ${arquivos.length>1?`<button class="btn sm" type="button" data-sobe="${i}" ${i===0?"disabled":""} aria-label="Subir">↑</button><button class="btn sm" type="button" data-desce="${i}" ${i===arquivos.length-1?"disabled":""} aria-label="Descer">↓</button>`:""}
+        <button class="btn sm" type="button" data-tira="${i}" aria-label="Remover ${esc(f.name)}">×</button></div>`).join("");
+    const troca=(i,j)=>{[arquivos[i],arquivos[j]]=[arquivos[j],arquivos[i]];lista()};
+    $$("[data-sobe]").forEach(b=>b.onclick=()=>troca(+b.dataset.sobe,+b.dataset.sobe-1));
+    $$("[data-desce]").forEach(b=>b.onclick=()=>troca(+b.dataset.desce,+b.dataset.desce+1));
+    $$("[data-tira]").forEach(b=>b.onclick=()=>{arquivos.splice(+b.dataset.tira,1);lista()});
+    $(".drop .big").textContent = arquivos.length ? "Adicionar mais vídeos" : "Arraste os vídeos aqui";
+  };
+  const add=fs=>{ const eVideo=f=>/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name.trim());
+    const novos=[...fs].filter(eVideo).sort((x,y)=>ordem.compare(x.name,y.name)), fora=[...fs].filter(f=>!eVideo(f));
+    if(fora.length) toast(`Ficaram de fora por não serem vídeos MP4 ou MOV: ${fora.slice(0,4).map(f=>f.name).join(", ")}${fora.length>4?"…":""}`);
+    for(const f of novos) if(!arquivos.some(g=>g.name===f.name&&g.size===f.size)) arquivos.push(f);
+    if(arquivos.length>30){ arquivos=arquivos.slice(0,30); toast("No máximo 30 vídeos por trabalho"); }
+    if(arquivos.length && !$("#titulo").value) $("#titulo").value=arquivos[0].name.replace(/\.[^.]+$/,"");
+    lista(); a.value=""; };
+  d.onclick=()=>a.click();
+  d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();a.click()}};
+  a.onchange=()=>add(a.files);
+  d.ondragover=e=>{e.preventDefault();d.classList.add("on")}; d.ondragleave=()=>d.classList.remove("on");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("on");add(e.dataTransfer.files)};
+  const pr=$("#pausa"); pr.oninput=()=>$("#pausa-v").textContent=Number(pr.value).toFixed(2).replace(".",",")+" s";
+  $("#broll").onchange=()=>$("#lb-trechos").hidden=!$("#broll").value;
+  const res=()=>{const k=S.kits.find(x=>x.id===$("#kitv").value); if(!k) return;
+    $("#kit-res").innerHTML=`<i style="background:${esc(k.cor)}"></i><span style="min-width:0"><b>${esc(k.nome)}</b><small>${esc(k.titulo)} + ${esc(k.legenda)} · ${k.regras.length} regras · ${k.glossario.length} correções no glossário</small></span>`};
+  res(); $("#kitv").onchange=res;
+  $("#cli").onchange=()=>{const k=S.kits.find(x=>x.cliente===$("#cli").value&&x.status==="ok")||S.kits.find(x=>x.cliente===$("#cli").value); if(k){$("#kitv").value=k.id;res()}};
+  $("#f-novo").onsubmit=async e=>{ e.preventDefault();
+    if(!arquivos.length){ toast("Escolha o vídeo bruto"); return; }
+    $("#enviar").disabled=true;
+    try{
+      const t = await api("/api/trabalhos",{json:{arquivos:arquivos.map(f=>f.name), titulo:$("#titulo").value.trim(), cliente:$("#cli").value.trim(),
+        episodio:$("#ep").value.trim(), tema:$("#tema").value.trim(), cta:$("#cta").value.trim(), pausa:$("#pausa").value,
+        obs:$("#obs").value, kit_id:$("#kitv").value, broll:$("#broll").value, broll_trechos:$("#trechos").value}});
+      enviarBrutos(t, arquivos);
+    }catch(err){ toast(err.message); $("#enviar").disabled=false; }
+  };
+}
+async function enviarBrutos(t, arquivos){
+  // um arquivo por vez; com vários, cada um vai como uma parte (?parte=0, 1, 2…)
+  const total = arquivos.reduce((s,f)=>s+f.size,0), ini = Date.now();
+  let feito = 0;
+  S.envio = {nome:t.titulo, total:arquivos.length, xhr:null, cancelado:false}; render();
+  window.onbeforeunload = () => "O envio ainda não terminou.";
+  const fim = msg => { window.onbeforeunload=null; S.envio=null; if(msg) toast(msg); };
+  const umArquivo = (f, k) => new Promise((ok, falha) => {
+    const xhr = new XMLHttpRequest(); S.envio.xhr = xhr;
+    xhr.upload.onprogress = e => { if(!e.lengthComputable) return;
+      const enviado = feito + e.loaded, p = enviado/total*100, mbs = enviado/1e6/Math.max(0.1,(Date.now()-ini)/1000);
+      const b=$("#up-bar"), x=$("#up-txt"), q=$("#up-parte"); if(b) b.style.width=p+"%"; if(x) x.textContent=`${p.toFixed(0)}% · ${mbs.toFixed(1)} MB/s`;
+      if(q && arquivos.length>1) q.textContent=`Vídeo ${k+1} de ${arquivos.length}: ${f.name}`; };
+    xhr.onload = () => { if(xhr.status===200) ok(); else { let m="Falha no envio"; try{m=JSON.parse(xhr.responseText).erro||m}catch(e){} falha(new Error(m)); } };
+    xhr.onerror = () => falha(new Error("A conexão caiu durante o envio. Tente de novo."));
+    xhr.onabort = () => falha(new Error("Envio cancelado."));
+    xhr.open("PUT", `/api/trabalhos/${t.id}/bruto` + (arquivos.length>1 ? `?parte=${k}` : "")); xhr.send(f);
+  });
+  try{
+    for(let k=0; k<arquivos.length; k++){ if(S.envio.cancelado) throw new Error("Envio cancelado."); await umArquivo(arquivos[k], k); feito += arquivos[k].size; }
+    fim(arquivos.length>1 ? `${arquivos.length} vídeos enviados. O sistema vai juntar e processar.` : "Vídeo enviado. O processamento começou.");
+    location.hash = "t/"+t.id;
+  }catch(err){ fim(err.message); render(); }
+}
+
+/* ---------------- Detalhe de um trabalho ---------------- */
+function etapasHTML(t){
+  let i = t.status==="erro" ? (IDX[t.retomar] ?? 1) : IDX[t.status];
+  const rodando = RODANDO.includes(t.status);
+  return ETAPAS.map((e,k)=>{
+    let cls = k<i||t.status==="pronto" ? "done" : (k===i ? (t.status==="erro"?"bad":(rodando?"now":"")) : "");
+    let r = "—";
+    if(k===0 && t.dur_bruto) r = `${t.partes>1?t.partes+" vídeos · ":""}${dur(t.dur_bruto)} de vídeo`;
+    if(k===1 && k===i && t.partes>1 && t.status==="preparando") r = "juntando os vídeos, transcrevendo e cortando";
+    if(k===1 && t.dur_final && (k<i||t.status==="pronto")) r = `${dur(t.dur_bruto)} → ${dur(t.dur_final)}`;
+    if(k===i && t.status!=="pronto") r = t.status==="erro" ? "falhou" : (ST[t.status]?.[0] || "");
+    if(k===i && ["fila","ajuste","gerar_storyboard","aprovado"].includes(t.status) && t.posicao_fila) r = `na fila · ${t.posicao_fila}º`;
+    return `<div class="step ${cls}"><div class="dot">${cls==="done"?"✓":k+1}</div><div><h3>${e[0]}</h3><p class="d">${e[1]}</p></div><div class="r">${esc(r)}</div></div>`;
+  }).join("");
+}
+function progressoHTML(t){
+  if(!RODANDO.includes(t.status)) return "";
+  return `<div style="display:flex;flex-direction:column;gap:6px"><div class="bar"><i id="pbar"></i></div>
+    <p class="muted" style="font-size:.85rem" id="ptxt"></p></div>`;
+}
+function atualizarProgresso(){
+  const t=S.det; if(!t||!RODANDO.includes(t.status)) return;
+  const agora = Date.now()/1000 + S.offset, passou = Math.max(0, agora - t.etapa_desde), est = t.estimativa || 60;
+  const pct = Math.min(95, passou/est*100), falta = Math.max(0, est-passou);
+  const b=$("#pbar"), x=$("#ptxt"); if(!b) return;
+  b.style.width=pct+"%";
+  x.textContent = `${ST[t.status][0]} há ${dur(passou)} · ` + (falta>5 ? `estimativa: mais ${dur(falta)}` : "quase lá (a estimativa melhora a cada vídeo)");
+}
+function V_det(){
+  const t=S.det; if(!t) return `<p class="muted">Carregando…</p>`;
+  const chip = `<span class="chip ${ST[t.status]?.[1]}">${ST[t.status]?.[0]||t.status}</span>`;
+  const sub = [t.cliente, t.episodio, "kit "+t.kit_nome, t.dur_final?`${dur(t.dur_final)} final`:null, t.versao>1?`versão ${t.versao}`:null].filter(Boolean).join(" · ");
+  const head = `<div class="head"><div><p class="muted" style="font-size:.85rem"><a href="#trabalhos" style="color:inherit">← Trabalhos</a></p><h1>${esc(t.titulo)}</h1><p class="lede">${esc(sub)}</p></div>${chip}</div>`;
+  const log = t.log ? `<details class="panel"><summary>Registro técnico</summary><pre class="log" style="margin-top:10px">${esc(t.log)}</pre></details>` : "";
+  let corpo = "";
+  if(t.status==="revisao") corpo = V_revisao(t);
+  else if(t.status==="pronto") corpo = V_pronto(t);
+  else if(t.status==="aguardando_plano") corpo = V_aguardando(t);
+  else {
+    const aviso = t.status==="erro" ? banner(`<span style="white-space:pre-wrap">${esc(t.erro)}</span>`,"err","Erro")
+      : `<p class="muted">Você pode fechar esta página; o trabalho continua no servidor e a lista de trabalhos mostra quando ele precisar da equipe.</p>`;
+    corpo = `${aviso}<div class="panel">${progressoHTML(t)}<div class="steps" style="margin-top:8px">${etapasHTML(t)}</div></div>
+      ${t.status==="erro"&&t.retomar?`<div class="actions"><button class="btn primary" type="button" id="repetir">Tentar de novo</button></div>`:""}`;
+  }
+  return head + corpo + log;
+}
+function V_aguardando(t){
+  const erro = t.erro ? banner(`<span style="white-space:pre-wrap">${esc(t.erro)}</span>`,"err","Plano") : "";
+  return `${erro}
+  <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <h2>O plano de edição está esperando</h2>
+    <p>O servidor está sem a chave da API do Claude, então o plano deste vídeo precisa ser escrito de outro jeito. Assim que ele chegar, o storyboard é gerado sozinho.</p>
+    <p><b>Opção 1 — Claude Code no mesmo computador do servidor.</b> Abra o Claude Code na pasta do projeto e peça:<br>
+    <code class="mono">escreva e confira o plano de _trabalhos/${esc(t.nome)} seguindo a skill /editar-reel (passos 2 a 4)</code><br>
+    <span class="muted">${t.ajustes_pendentes?"Inclua as notas de ajuste abaixo (elas já estão em ajustes.txt).":"O briefing e o kit já estão na pasta do trabalho."}</span></p>
+    <p><b>Opção 2 — colar o plano aqui.</b> Copie o briefing e o texto com tempos, peça o plano.json ao Claude e cole a resposta abaixo.</p>
+    ${t.ajustes_pendentes?`<div><h3>Ajustes pedidos na revisão</h3><pre class="log">${esc(t.ajustes_pendentes)}</pre></div>`:""}
+    <div class="row2">
+      <div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Briefing</h3><button class="btn sm" type="button" data-copiar="briefing">Copiar</button></div><pre class="log" id="cp-briefing">${esc(t.briefing)}</pre></div>
+      <div><div style="display:flex;justify-content:space-between;align-items:center"><h3>Texto com tempos</h3><button class="btn sm" type="button" data-copiar="texto">Copiar</button></div><pre class="log" id="cp-texto">${esc(t.texto_com_tempos)}</pre></div>
+    </div>
+    <form id="f-plano" style="display:flex;flex-direction:column;gap:8px">
+      <label>plano.json<textarea id="plano-txt" class="mono" style="min-height:160px" placeholder='{"etiqueta": "EP. 04 · TEMA", "gancho": {...}, ...}'></textarea></label>
+      <button class="btn primary" type="submit" style="align-self:flex-start">Enviar plano</button>
+    </form>
+  </div>`;
+}
+function V_revisao(t){
+  const qs = t.quadros;
+  if(!qs.length) return banner("O storyboard não tem quadros. Veja o registro técnico.","err","Storyboard");
+  if(!qs.some(q=>q.t===S.sel)) S.sel = qs[0].t;
+  const f = qs.find(q=>q.t===S.sel);
+  const notasQ = n => Math.abs(n.t - S.sel) < 0.01;
+  const pend = t.notas.filter(n=>!n.aplicada);
+  const ns = t.notas.filter(notasQ);
+  const obs = t.observacoes_ia.length ? `<div class="panel"><h3 style="margin-bottom:6px">A IA pediu para conferir</h3><ul style="margin:0;padding-left:18px">${t.observacoes_ia.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div>` : "";
+  return `${t.aviso?banner(esc(t.aviso),"warn","Aviso"):""}
+  <p class="muted">Clique num quadro para comentar. Aprovar libera o render final; pedir ajustes refaz o plano com as notas.</p>
+  ${obs}
+  <div class="split">
+    <div class="grid">${qs.map(x=>{const n=t.notas.filter(m=>Math.abs(m.t-x.t)<0.01&&!m.aplicada).length; return `<button type="button" class="frame" data-f="${x.t}" aria-pressed="${x.t===S.sel}">
+      <div class="img"><img src="/arquivos/${t.id}/quadro/${x.arq}?v=${x.v}" alt="Quadro ${tempo(x.t)}: ${esc(x.el)}" loading="lazy"><span class="tag mono">${tempo(x.t)}</span>${n?`<span class="flag">${n} nota${n>1?"s":""}</span>`:""}</div>
+      <span class="cap">${esc(x.el)} <span>· ${esc(x.d)}</span></span></button>`}).join("")}</div>
+    <div class="aside panel">
+      <div class="big"><img src="/arquivos/${t.id}/quadro/${f.arq}?v=${f.v}" alt=""></div>
+      <div><h2>${esc(f.el)} <span class="mono muted">${tempo(f.t)}</span></h2><p class="muted">${esc(f.d)}</p></div>
+      <div class="notes">${ns.map(n=>`<div class="note ${n.aplicada?"done":""}"><span><b>${esc(n.autor)}:</b> ${esc(n.texto)}${n.aplicada?" <i>(aplicada)</i>":""}</span>${n.aplicada?"":`<button type="button" data-apagar="${n.id}" aria-label="Apagar nota">×</button>`}</div>`).join("")||`<p class="muted" style="font-size:.85rem">Nenhuma nota neste quadro.</p>`}</div>
+      <form id="f-nota" style="display:flex;flex-direction:column;gap:8px">
+        <label for="nota" style="font-size:.85rem">Ajuste para este quadro</label>
+        <textarea id="nota" placeholder="Ex.: trocar a palavra-chave por “AO VIVO”"></textarea>
+        <button class="btn" type="submit">Adicionar nota</button>
+      </form>
+      <div class="actions">
+        <button class="btn primary" type="button" id="aprovar">Aprovar e renderizar</button>
+        <button class="btn" type="button" id="ajustar" ${pend.length?"":"disabled"}>Pedir ajustes (${pend.length})</button>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:.85rem"><a href="/arquivos/${t.id}/storyboard.jpg" target="_blank" rel="noopener" style="color:inherit">Abrir o storyboard completo em uma imagem</a></p>`;
+}
+function V_pronto(t){
+  const ck = t.checklist, man = ["Nomes e marcas conferidos na legenda","Só 1 cor de destaque","Nada importante nas faixas da interface do Instagram"];
+  let marcados = {}; try{ marcados = JSON.parse(localStorage.getItem("reels-man-"+t.id)||"{}") }catch(e){}
+  const link = t.link ? `${location.origin}/c/${t.link}` : "";
+  if(t.arquivado) return banner("O reel deste trabalho já foi apagado do servidor pela limpeza automática.","warn","Arquivado");
+  return `<div class="done-grid">
+    <div class="phone"><video src="/arquivos/${t.id}/reel.mp4" controls playsinline preload="metadata"></video></div>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+        <div class="kv">
+          <div><b class="mono">${dur(t.dur_final)}</b><span>duração final</span></div>
+          <div><b class="mono">−${Math.max(0,(t.dur_bruto||0)-(t.dur_final||0)).toFixed(1).replace(".",",")} s</b><span>de pausas cortadas</span></div>
+          <div><b class="mono">${t.reel_mb??"—"} MB</b><span>MP4 · H.264 + AAC</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="/arquivos/${t.id}/reel.mp4?baixar=1">Baixar reel (MP4)</a>
+          <button class="btn" type="button" id="mk-link">${link?"Copiar link do cliente":"Criar link para o cliente"}</button>
+          <button class="btn" type="button" id="nova" ${t.bruto_apagado?"disabled title='O bruto já foi apagado'":""}>Nova versão</button>
+        </div>
+        ${link?`<div class="copy"><input type="text" readonly value="${esc(link)}" id="link-txt"><button class="btn sm" type="button" id="rm-link">Desativar</button></div>`:""}
+      </div>
+      <div class="panel"><h2 style="margin-bottom:6px">Checklist do kit</h2><div class="check">
+        ${ck.map(c=>`<div class="ci ${c.ok?"ok":"bad"}"><span class="m">${c.ok?"✓":"!"}</span><span>${esc(c.nome)}</span><span class="v mono">${esc(c.valor)}</span></div>`).join("")}
+        ${man.map((m,i)=>`<label class="ci man" style="flex-direction:row;font-weight:400;font-size:inherit"><span class="m">!</span><span>${m}</span><input type="checkbox" data-man="${i}" ${marcados[i]?"checked":""} style="accent-color:var(--accent)"></label>`).join("")}
+      </div><p class="muted" style="font-size:.85rem;margin-top:8px">Os itens com “!” laranja são conferidos por uma pessoa antes de postar.</p></div>
+    </div>
+  </div>`;
+}
+function B_det(){
+  const t=S.det; if(!t) return;
+  const acao = async (a, corpo={}) => { try{ S.det = await api(`/api/trabalhos/${t.id}/${a}`,{json:corpo}); render(); return true; }catch(e){ toast(e.message); return false; } };
+  if($("#repetir")) $("#repetir").onclick=()=>acao("repetir");
+  if(t.status==="revisao"){
+    $$(".frame").forEach(b=>b.onclick=()=>{S.sel=+b.dataset.f;render()});
+    $("#f-nota").onsubmit=async e=>{e.preventDefault();const x=$("#nota").value.trim();if(!x)return; if(await acao("notas",{t:S.sel,texto:x})) toast("Nota adicionada")};
+    $$("[data-apagar]").forEach(b=>b.onclick=()=>acao("apagar_nota",{id:+b.dataset.apagar}));
+    $("#aprovar").onclick=async()=>{ if(t.notas.some(n=>!n.aplicada) && !confirm("Há notas que ainda não foram aplicadas. Aprovar assim mesmo?")) return;
+      if(await acao("aprovar")) toast("Aprovado. O render entrou na fila."); };
+    $("#ajustar").onclick=async()=>{ if(await acao("ajustar")) toast(t.tem_api?"Pedido enviado: a IA vai refazer o plano com as notas.":"Notas salvas: o plano precisa ser refeito pelo Claude Code ou colado na tela."); };
+  }
+  if(t.status==="aguardando_plano"){
+    $$("[data-copiar]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText($("#cp-"+b.dataset.copiar).textContent).then(()=>toast("Copiado"))});
+    $("#f-plano").onsubmit=async e=>{e.preventDefault(); try{ await api(`/api/trabalhos/${t.id}/plano`,{json:{plano:$("#plano-txt").value}}); toast("Plano recebido. Conferindo…"); carregarDet(); }catch(err){ toast(err.message) } };
+  }
+  if(t.status==="pronto"){
+    $("#mk-link").onclick=async()=>{ try{ const r=await api(`/api/trabalhos/${t.id}/link`,{json:{}}); const url=`${location.origin}/c/${r.link}`;
+      await navigator.clipboard.writeText(url).catch(()=>{}); toast("Link copiado. Qualquer pessoa com ele consegue assistir e baixar o reel."); carregarDet(); }catch(e){toast(e.message)} };
+    if($("#rm-link")) $("#rm-link").onclick=async()=>{ await acao("cancelar_link"); carregarDet(); toast("Link desativado"); };
+    $("#nova").onclick=async()=>{ if(await acao("nova_versao")) toast("De volta ao storyboard: adicione notas e peça ajustes."); };
+    $$("[data-man]").forEach(c=>c.onchange=()=>{ let m={}; try{m=JSON.parse(localStorage.getItem("reels-man-"+t.id)||"{}")}catch(e){}
+      m[c.dataset.man]=c.checked; try{localStorage.setItem("reels-man-"+t.id,JSON.stringify(m))}catch(e){} });
+  }
+  atualizarProgresso();
+}
+let assinatura = "";
+async function carregarDet(){
+  const id = +(location.hash.split("/")[1]||0); if(!id) return;
+  try{
+    const d = await api(`/api/trabalhos/${id}`);
+    S.offset = d.agora - Date.now()/1000;
+    const sig = JSON.stringify([d.status,d.etapa_desde,d.versao,d.erro,d.aviso,d.notas.length,d.link,d.quadros.map(q=>q.v)]);
+    const mudou = sig!==assinatura || !S.det || S.det.id!==d.id;
+    S.det = d;
+    if(mudou){ assinatura=sig; const foco=document.activeElement?.id, txt=foco&&$("#"+foco)?.value; render(); if(foco&&$("#"+foco)&&txt!=null){$("#"+foco).value=txt;$("#"+foco).focus()} }
+    else { const l=$("details pre.log"); if(l) l.textContent=d.log; }
+  }catch(e){ if(e.message!=="Faça login") toast(e.message); }
+}
+
+/* ---------------- Kits ---------------- */
+function V_kits(){
+  const ks=S.kits, k=ks.find(x=>x.id===S.kitSel)||ks[0]; if(!k) return "<p>Sem kits.</p>"; S.kitSel=k.id;
+  const fontes = (S.opcoes?.fontes)||FONTES_PADRAO.map(n=>({nome:n,instalada:true}));
+  const faltam = [k.titulo,k.legenda].filter(n=>!(fontes.find(f=>f.nome===n)||{}).instalada);
+  const optF = v => fontes.map(f=>`<option value="${esc(f.nome)}"${f.nome===v?" selected":""}>${esc(f.nome)}${f.instalada?"":" (não instalada)"}</option>`).join("");
+  return `<div class="head"><div><h1>Kits de estilo</h1><p class="lede">Cada kit é uma identidade: cor, fontes, regras e glossário. Ao enviar um vídeo, a equipe escolhe qual kit seguir. As mudanças são salvas sozinhas.</p></div></div>
+  <div class="kits" role="group" aria-label="Kits">
+    ${ks.map(x=>`<button type="button" class="kitbtn" data-kit="${x.id}" aria-pressed="${x.id===k.id}"><i style="background:${esc(x.cor)}"></i><span style="min-width:0"><b>${esc(x.nome)}</b><small>${esc(x.cliente||"uso geral")} · ${x.status==="ok"?"aprovado":"rascunho"}</small></span></button>`).join("")}
+    <button type="button" class="kitbtn add" id="k-novo">+ Novo kit</button>
+  </div>
+  ${S.novoKit?`<form class="panel newkit" id="f-kit">
+    <label>Nome do kit<input type="text" id="nk-nome" placeholder="Ex.: Clínica Sorriso" required maxlength="60"></label>
+    <label>Cliente<input type="text" id="nk-cli" list="lista-cli2"><datalist id="lista-cli2">${(S.opcoes?.clientes||[]).map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label>
+    <label>Começar a partir de<select id="nk-base">${ks.map(x=>`<option value="${x.id}">Cópia de ${esc(x.nome)}</option>`).join("")}<option value="">Em branco</option></select></label>
+    <button class="btn primary" type="submit">Criar kit</button><button class="btn" type="button" id="nk-x">Cancelar</button>
+  </form>`:""}
+  <div class="head" style="align-items:center"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2 style="font-size:1.5rem">${esc(k.nome)}</h2>${k.status==="ok"?`<span class="chip c-ok">Aprovado</span>`:`<span class="chip c-rev">Rascunho</span>`}</div>
+    <div class="actions">
+      ${k.status!=="ok"?`<button class="btn primary" type="button" id="k-aprovar">Aprovar kit</button>`:""}
+      <button class="btn" type="button" id="k-dup">Duplicar</button>
+      <button class="btn" type="button" id="k-del" ${ks.length<2?"disabled":""}>Excluir</button>
+    </div></div>
+  ${S.apagar?`<div class="confirm"><span>Excluir o kit <b>${esc(k.nome)}</b>? Vídeos já prontos não mudam.</span><button class="btn" type="button" id="k-del-ok">Excluir kit</button><button class="btn" type="button" id="k-del-x">Cancelar</button></div>`:""}
+  ${k.status!=="ok"?banner("Kit em rascunho. Ele já pode ser escolhido, mas o ideal é aprovar depois de testar num vídeo.","","Rascunho"):""}
+  ${faltam.length?banner(`A fonte ${faltam.map(esc).join(" e ")} ainda não está instalada no servidor (pasta _assets/fonts). Até lá, o vídeo sai com Bricolage Grotesque e Inter.`,"warn","Fonte"):""}
+  <div class="kit">
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <h2>Identidade</h2>
+      <div class="idrow">
+        <div class="mock" aria-label="Prévia do kit">
+          <span class="et" style="background:${esc(k.cor)};font-family:'${esc(k.legenda)}',var(--f-body)">EP. 04 · TEMA</span>
+          <span class="tt" style="font-family:'${esc(k.titulo)}',var(--f-display);font-weight:800">VAGA DE <span style="color:${esc(k.cor)}">AGENTE</span></span>
+          <span class="lg" style="font-family:'${esc(k.legenda)}',var(--f-body);font-weight:700">viagens</span>
+        </div>
+        <div class="fields">
+          <label>Nome<input type="text" id="k-nome" value="${esc(k.nome)}" maxlength="60"></label>
+          <label>Cliente<input type="text" id="k-cli" value="${esc(k.cliente)}" list="lista-cli3"><datalist id="lista-cli3">${(S.opcoes?.clientes||[]).map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label>
+          <label>Cor de destaque<input type="color" id="k-cor" value="${esc(k.cor)}"></label>
+          <label>Fonte dos títulos<select id="k-tit">${optF(k.titulo)}</select></label>
+          <label>Fonte das legendas<select id="k-leg">${optF(k.legenda)}</select></label>
+        </div>
+      </div>
+      <p class="muted" style="font-size:.85rem">${k.base?esc(k.base)+" · ":""}Legenda branca com contorno preto em todos os kits.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        <h2>Regras</h2><p class="muted" style="font-size:.85rem">A IA segue estas regras junto com a folha de estilo ao montar o plano.</p>
+        <div>${k.regras.map((r,i)=>`<div class="rl"><span>${esc(r)}</span><button class="x btn sm" type="button" data-rdel="${i}" aria-label="Remover regra">×</button></div>`).join("")||`<p class="muted">Nenhuma regra ainda.</p>`}</div>
+        <form id="f-regra" class="gl" style="grid-template-columns:1fr auto"><input type="text" id="r-txt" placeholder="Nova regra, ex.: Legenda sempre em caixa alta"><button class="btn" type="submit">Adicionar</button></form>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        <h2>Glossário</h2>
+        <p class="muted">Erros que a transcrição comete sempre com os nomes deste cliente. Somam-se ao glossário geral.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${k.glossario.map((g,i)=>`<div class="gl"><span class="mono" style="text-decoration:line-through;color:var(--muted)">${esc(g[0])}</span><span>→</span><b>${esc(g[1])}</b><button class="x" type="button" data-gdel="${i}" aria-label="Remover">×</button></div>`).join("")||`<p class="muted" style="font-size:.85rem">Nenhuma correção ainda.</p>`}
+        </div>
+        <form id="f-gl" class="gl" style="grid-template-columns:1fr 1fr auto">
+          <input type="text" id="g-err" placeholder="Transcrito errado"><input type="text" id="g-ok" placeholder="Correto"><button class="btn" type="submit">Adicionar</button>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+function B_kits(){
+  const k=S.kits.find(x=>x.id===S.kitSel); if(!k) return;
+  const salvar = async (msg, imediato) => {
+    clearTimeout(salvarKit);
+    const go = async () => { try{ const n = await api(`/api/kits/${k.id}`,{method:"PUT",json:k}); Object.assign(k,n); if(msg) toast(msg); }catch(e){ toast(e.message) } };
+    if(imediato) await go(); else salvarKit=setTimeout(go,600);
+  };
+  const up = (msg) => { render(); salvar(msg, true); };
+  $$("[data-kit]").forEach(b=>b.onclick=()=>{S.kitSel=b.dataset.kit;S.apagar=false;render()});
+  $("#k-novo").onclick=()=>{S.novoKit=true;render();$("#nk-nome").focus()};
+  if(S.novoKit){
+    $("#nk-x").onclick=()=>{S.novoKit=false;render()};
+    $("#f-kit").onsubmit=async e=>{e.preventDefault();const nome=$("#nk-nome").value.trim();if(!nome)return;
+      const b=S.kits.find(x=>x.id===$("#nk-base").value);
+      const nk=b?JSON.parse(JSON.stringify(b)):{cor:"#7A5CFF",titulo:"Montserrat",legenda:"Inter",regras:[],glossario:[]};
+      Object.assign(nk,{nome,cliente:$("#nk-cli").value.trim(),status:"rasc",base:b?`Cópia de ${b.nome}`:"Criado do zero"});
+      try{ const n=await api("/api/kits",{json:nk}); S.kits.push(n); S.kitSel=n.id; S.novoKit=false; render(); toast("Kit criado"); }catch(err){toast(err.message)} };
+  }
+  const campo=(id,c,ev="onchange")=>$(id)[ev]=e=>{k[c]=e.target.value; if(ev==="oninput") salvar(); else up();};
+  campo("#k-nome","nome","oninput"); campo("#k-cli","cliente","oninput"); campo("#k-cor","cor"); campo("#k-tit","titulo"); campo("#k-leg","legenda");
+  $("#k-nome").onchange=()=>render(); $("#k-cli").onchange=()=>render();
+  $("#k-dup").onclick=async()=>{ const c=JSON.parse(JSON.stringify(k)); Object.assign(c,{nome:k.nome+" (cópia)",status:"rasc",base:`Cópia de ${k.nome}`});
+    try{ const n=await api("/api/kits",{json:c}); S.kits.push(n); S.kitSel=n.id; render(); toast("Kit duplicado"); }catch(e){toast(e.message)} };
+  $("#k-del").onclick=()=>{S.apagar=true;render()};
+  if(S.apagar){ $("#k-del-x").onclick=()=>{S.apagar=false;render()};
+    $("#k-del-ok").onclick=async()=>{ try{ await api(`/api/kits/${k.id}`,{method:"DELETE"}); S.kits=S.kits.filter(x=>x.id!==k.id); S.kitSel=S.kits[0].id; S.apagar=false; render(); toast("Kit excluído"); }catch(e){toast(e.message)} }; }
+  if($("#k-aprovar")) $("#k-aprovar").onclick=()=>{ k.status="ok"; k.base=(k.base?k.base+" · ":"")+"aprovado em "+new Date().toLocaleDateString("pt-BR"); up("Kit aprovado"); };
+  $$("[data-rdel]").forEach(b=>b.onclick=()=>{k.regras.splice(+b.dataset.rdel,1);up()});
+  $("#f-regra").onsubmit=e=>{e.preventDefault();const x=$("#r-txt").value.trim();if(!x)return;k.regras.push(x);up("Regra adicionada")};
+  $$("[data-gdel]").forEach(b=>b.onclick=()=>{k.glossario.splice(+b.dataset.gdel,1);up()});
+  $("#f-gl").onsubmit=e=>{e.preventDefault();const a=$("#g-err").value.trim(),b=$("#g-ok").value.trim();if(!a||!b)return;k.glossario.push([a,b]);up("Correção adicionada ao glossário")};
+}
+
+/* ---------------- Navegação ---------------- */
+const VIEWS = {trabalhos:[V_trabalhos,B_trabalhos], novo:[V_novo,B_novo], t:[V_det,B_det], kits:[V_kits,B_kits]};
+function rota(){ const h=(location.hash||"").slice(1); return h.startsWith("t/")?"t":(VIEWS[h]?h:(h==="entrar"?"entrar":"trabalhos")); }
+function render(){
+  const r = rota();
+  if(r==="entrar" || !S.eu){ $("#login").hidden=false; $("#app").hidden=true; return; }
+  $("#login").hidden=true; $("#app").hidden=false;
+  $("#who").textContent = S.eu.nome;
+  $$(".nav a").forEach(a=>a.dataset.r===r||(r==="t"&&a.dataset.r==="trabalhos")?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  const n = S.trabalhos.filter(t=>["revisao","aguardando_plano"].includes(t.status)).length; $("#n-rev").textContent = n?`${n} p/ revisar`:"";
+  $("#view").innerHTML = VIEWS[r][0]();
+  VIEWS[r][1]();
+}
+async function carregarLista(){ try{ S.trabalhos = await api("/api/trabalhos"); }catch(e){} }
+async function navegar(){
+  clearInterval(poll); clearInterval(tick);
+  const r = rota();
+  if(r==="entrar"){ S.eu=null; render(); return; }
+  if(!S.eu){ try{ S.eu = await api("/api/eu"); }catch(e){ location.hash="entrar"; return; } }
+  if(!S.opcoes || r==="novo" || r==="kits"){ try{ S.opcoes = await api("/api/opcoes"); }catch(e){} }
+  if(!S.kits.length || r==="novo" || r==="kits"){ try{ S.kits = await api("/api/kits"); }catch(e){} }
+  if(r==="t"){ S.det=null; assinatura=""; render(); await carregarDet(); poll=setInterval(carregarDet,4000); tick=setInterval(atualizarProgresso,1000); carregarLista(); }
+  else { await carregarLista(); render(); window.scrollTo(0,0);
+    if(r==="trabalhos") poll=setInterval(async()=>{ const antes=JSON.stringify(S.trabalhos); await carregarLista(); if(JSON.stringify(S.trabalhos)!==antes && rota()==="trabalhos") render(); },5000); }
+}
+$("#f-login").onsubmit=async e=>{ e.preventDefault(); $("#l-erro").hidden=true;
+  try{ await api("/api/entrar",{json:{email:$("#l-mail").value,senha:$("#l-pass").value}}); S.eu=await api("/api/eu"); $("#l-pass").value=""; location.hash="trabalhos"; navegar(); }
+  catch(err){ $("#l-erro").textContent=err.message; $("#l-erro").hidden=false; } };
+$("#sair").onclick=async()=>{ try{ await api("/api/sair",{json:{}}); }catch(e){} S.eu=null; location.hash="entrar"; };
+addEventListener("hashchange", ()=>{ if(S.envio && rota()!=="novo"){ /* envio continua em segundo plano */ } navegar(); });
+navegar();
+</script>
+</body>
+</html>

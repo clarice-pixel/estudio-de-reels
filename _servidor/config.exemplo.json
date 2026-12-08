@@ -1,0 +1,12 @@
+{
+  "host": "127.0.0.1",
+  "porta": 8000,
+  "https": false,
+  "anthropic_api_key": "",
+  "blocos_render": 0,
+  "limpeza_ativa": false,
+  "dias_bruto": 30,
+  "dias_pronto": 90,
+  "tamanho_max_mb": 3000,
+  "endereco_publico": ""
+}

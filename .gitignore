@@ -1,0 +1,27 @@
+# Vídeos e dados de trabalho (ficam só no PC ou no servidor, nunca no repositório)
+Bruto/
+Vídeos prontos/
+Referências/
+_trabalhos/*
+!_trabalhos/Convite BP Cruzeiros/
+_trabalhos/Convite BP Cruzeiros/*
+!_trabalhos/Convite BP Cruzeiros/cortes.json
+!_trabalhos/Convite BP Cruzeiros/plano.json
+
+# Dados do servidor: banco com contas e sessões, e a configuração com a chave da API
+_servidor/dados/
+_servidor/config.json
+_servidor/motor_original/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Envio interrompido
+*.parte
+*.tmp.mp4
+
+# Configurações locais do Claude Code
+.claude/settings.local.json

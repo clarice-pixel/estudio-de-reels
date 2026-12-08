@@ -1,0 +1,20 @@
+[Unit]
+Description=Estúdio de Reels (interface + fila de edição)
+After=network.target
+
+[Service]
+User=reels
+Group=reels
+WorkingDirectory=/opt/estudio-reels
+ExecStart=/opt/estudio-reels/.venv/bin/python /opt/estudio-reels/_servidor/servidor.py
+Environment=PYTHONUNBUFFERED=1
+Environment=HOME=/var/lib/reels
+# prioridade baixa: se o VPS também roda o site da empresa, o site não sente o render
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

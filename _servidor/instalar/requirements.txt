@@ -1,0 +1,7 @@
+# Motor de edição (_ferramentas/). O servidor em si só usa a biblioteca padrão do Python.
+faster-whisper
+numpy
+Pillow
+anthropic
+# Texto atrás da pessoa ("atras_da_pessoa": true no gancho). Pesado; o instalador pergunta se quer.
+# rembg[cpu]
